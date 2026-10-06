@@ -7,7 +7,9 @@ commons:
       NOTICE
       integration/liboqs/fips202_glue.h
       integration/liboqs/fips202x4_glue.h
+      integration/liboqs/aes_glue.c
       include/sdith_inline.h
+      lib/aes/aes_ansi_ref.h
       lib/aes/aes128_ctrle.h
       lib/aes/aes128_ctrle_special_ref.c
       lib/aes/rijndael256.c
@@ -59,7 +61,9 @@ commons:
       NOTICE
       integration/liboqs/fips202_glue.h
       integration/liboqs/fips202x4_glue.h
+      integration/liboqs/aes_glue.c
       include/sdith_inline.h
+      lib/aes/aes_ansi_ref.h
       lib/aes/aes128_ctrle.h
       lib/aes/aes128_ctrle_special_ref.c
       lib/aes/rijndael256.c
