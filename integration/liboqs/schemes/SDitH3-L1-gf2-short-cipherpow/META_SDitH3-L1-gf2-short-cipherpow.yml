@@ -1,0 +1,67 @@
+name: SDitH3-L1-gf2-short-cipherpow
+type: signature
+claimed-nist-level: 1
+claimed-security: EUF-CMA
+length-public-key: 70
+length-secret-key: 147
+length-signature: 3721
+nistkat-sha256: cc0d9688a9c4b5f99e90746657da5cdd1804b5012b3c934975599512d5061e4c
+principal-submitters:
+- Carlos Aguilar Melchor
+- Slim Bettaieb
+- Loïc Bidoux
+- Thibauld Feneuil
+- Philippe Gaborit
+- Nicolas Gama
+- Shay Gueron
+- James Howe
+- Andreas Hülsing
+- David Joseph
+- Antoine Joux
+- Mukul Kulkarni
+- Edoardo Persichetti
+- Tovohery H. Randrianarisoa
+- Matthieu Rivain
+- Dongze Yue
+auxiliary-submitters: []
+implementations:
+- name: ref
+  version: round3
+  folder_name: .
+  common_dep: sdith_common_headers sdith_common
+  signature_keypair: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_crypto_sign_keypair # prefix + crypto_sign_keypair
+  signature_signature: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_crypto_sign_sign # prefix + crypto_sign_sign
+  signature_verify: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_crypto_sign_verify # prefix + crypto_sign_verify
+  sources: >-
+    integration/liboqs/api.c
+    integration/liboqs/api.h
+    integration/liboqs/schemes/SDitH3-L1-gf2-short-cipherpow/ref/params.h
+  supported_platforms:
+    # __uint128_t only exists on targets with 128-bit integer support, so the
+    # reference code does not build on any 32-bit architecture.
+    - architecture: 64-bit little-endian
+      operating_systems:
+        - Linux
+        - Darwin
+        # - Windows # The reference code uses __uint128_t and GCC/Clang function attributes, so it does not build with MSVC
+- name: avx2
+  version: round3
+  folder_name: .
+  common_dep: sdith_common_headers sdith_common_avx2
+  signature_keypair: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_avx2_crypto_sign_keypair # prefix + crypto_sign_keypair
+  signature_signature: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_avx2_crypto_sign_sign # prefix + crypto_sign_sign
+  signature_verify: oqs_sig_pubapi_sdith_l1_gf2_short_cipherpow_avx2_crypto_sign_verify # prefix + crypto_sign_verify
+  sources: >-
+    integration/liboqs/api.c
+    integration/liboqs/api.h
+    integration/liboqs/schemes/SDitH3-L1-gf2-short-cipherpow/avx2/params.h
+  supported_platforms:
+    - architecture: x86_64
+      operating_systems:
+        - Linux
+        # - Darwin # TODO: needs small upstream build patches for support. As of writing, all x86 builds assume x86_LINUX. Darwin is missing a glibc header file for `__always_inline`
+      required_flags:
+        - avx2
+        - avx
+        - aes
+        - pclmulqdq

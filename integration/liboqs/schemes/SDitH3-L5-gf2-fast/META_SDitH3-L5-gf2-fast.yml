@@ -1,0 +1,67 @@
+name: SDitH3-L5-gf2-fast
+type: signature
+claimed-nist-level: 5
+claimed-security: EUF-CMA
+length-public-key: 132
+length-secret-key: 275
+length-signature: 19144
+nistkat-sha256: 9ea0519ec21823dd72be5c81a8617decc67cff01345c2a93a7b1421fd59474e8
+principal-submitters:
+- Carlos Aguilar Melchor
+- Slim Bettaieb
+- Loïc Bidoux
+- Thibauld Feneuil
+- Philippe Gaborit
+- Nicolas Gama
+- Shay Gueron
+- James Howe
+- Andreas Hülsing
+- David Joseph
+- Antoine Joux
+- Mukul Kulkarni
+- Edoardo Persichetti
+- Tovohery H. Randrianarisoa
+- Matthieu Rivain
+- Dongze Yue
+auxiliary-submitters: []
+implementations:
+- name: ref
+  version: round3
+  folder_name: .
+  common_dep: sdith_common_headers sdith_common
+  signature_keypair: oqs_sig_pubapi_sdith_l5_gf2_fast_crypto_sign_keypair # prefix + crypto_sign_keypair
+  signature_signature: oqs_sig_pubapi_sdith_l5_gf2_fast_crypto_sign_sign # prefix + crypto_sign_sign
+  signature_verify: oqs_sig_pubapi_sdith_l5_gf2_fast_crypto_sign_verify # prefix + crypto_sign_verify
+  sources: >-
+    integration/liboqs/api.c
+    integration/liboqs/api.h
+    integration/liboqs/schemes/SDitH3-L5-gf2-fast/ref/params.h
+  supported_platforms:
+    # __uint128_t only exists on targets with 128-bit integer support, so the
+    # reference code does not build on any 32-bit architecture.
+    - architecture: 64-bit little-endian
+      operating_systems:
+        - Linux
+        - Darwin
+        # - Windows # The reference code uses __uint128_t and GCC/Clang function attributes, so it does not build with MSVC
+- name: avx2
+  version: round3
+  folder_name: .
+  common_dep: sdith_common_headers sdith_common_avx2
+  signature_keypair: oqs_sig_pubapi_sdith_l5_gf2_fast_avx2_crypto_sign_keypair # prefix + crypto_sign_keypair
+  signature_signature: oqs_sig_pubapi_sdith_l5_gf2_fast_avx2_crypto_sign_sign # prefix + crypto_sign_sign
+  signature_verify: oqs_sig_pubapi_sdith_l5_gf2_fast_avx2_crypto_sign_verify # prefix + crypto_sign_verify
+  sources: >-
+    integration/liboqs/api.c
+    integration/liboqs/api.h
+    integration/liboqs/schemes/SDitH3-L5-gf2-fast/avx2/params.h
+  supported_platforms:
+    - architecture: x86_64
+      operating_systems:
+        - Linux
+        # - Darwin # TODO: needs small upstream build patches for support. As of writing, all x86 builds assume x86_LINUX. Darwin is missing a glibc header file for `__always_inline`
+      required_flags:
+        - avx2
+        - avx
+        - aes
+        - pclmulqdq
