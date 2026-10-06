@@ -5,6 +5,8 @@ commons:
     sources: >- #aes128_ctrle_special_ref.c is excluded and liboqs AES is used instead
       LICENSE.txt
       NOTICE
+      integration/liboqs/fips202_glue.h
+      integration/liboqs/fips202x4_glue.h
       include/sdith_inline.h
       lib/aes/aes128_ctrle.h
       lib/aes/aes128_ctrle_special_ref.c
@@ -55,6 +57,8 @@ commons:
     sources: >- # aes128_ctrle_special_avx2.c is intentionally included and isn't shimmed, since it offers improvements over liboqs AES
       LICENSE.txt
       NOTICE
+      integration/liboqs/fips202_glue.h
+      integration/liboqs/fips202x4_glue.h
       include/sdith_inline.h
       lib/aes/aes128_ctrle.h
       lib/aes/aes128_ctrle_special_ref.c

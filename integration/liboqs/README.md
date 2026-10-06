@@ -10,6 +10,7 @@ The different files involves in the integration are:
 - `api.c`, `api.h`: the liboqs wrapper around `sdith_sign` / `sdith_verify`. Each implementation
   copies them into its own `src/sig/sdith/sdith_{scheme}_{impl}/` folder next to its `params.h`, so the entry
   point for a given scheme can be read in one place
+- `fips202_glue.h`, `fips202x4_glue.h`: shim SDitH's Keccak at liboqs' implementation
 
 ## KAT checksums
 
