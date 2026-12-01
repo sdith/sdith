@@ -4,7 +4,10 @@
 #include "ggm.h"
 #include "sdith_prng.h"
 #include "vole_private.h"
+
+#ifndef SDITH3_FOR_LIBOQS
 #include "KeccakSpongetimes4.h"
+#endif
 
 #ifndef NDEBUG
 #define MSTACK_DEF(bytelen)                              \
@@ -26,8 +29,11 @@
   stack_cur += bytelen
 #endif
 
+#ifndef SDITH3_FOR_LIBOQS
+// these don't appear to be used here at all, so no corresponding liboqs implimentaion is added
 #define BATCH_XOF_STRIDE (((sizeof(KeccakWidth1600times4_SpongeInstance) + 31) / 32) * 32)
 #define BATCH_XOF(base, idx) ((KeccakWidth1600times4_SpongeInstance*)((uint8_t*)(base) + (idx) * BATCH_XOF_STRIDE))
+#endif
 
 /** @brief converts delta0 to delta1
  * delta0 has kappa*tau bits, encoding tau grey code encodings
@@ -128,6 +134,8 @@ EXPORT void prover_generate_midsize_grey_vole_from_seeds_bfs_ct_ref(  //
   TMP_SPACE_MAP_ALIGNED(uint8_t**, commit_ptrs, 8, TAU * sizeof(uint8_t*));
   TMP_SPACE_MAP_ALIGNED(bitvec_t**, uu, 8, TAU * sizeof(bitvec_t*));
   TMP_SPACE_MAP_ALIGNED(bitmat_t**, vv, 8, TAU * sizeof(bitmat_t*));
+  // prepeare the buffer to be used for extended seeds (no-op unless the liboqs aes128 backend is in use)
+  vole_params->prepare_extseed_buf(ext_seeds, 4 * TAU, EXT_BYTES);
   // the two domain-separated salts: one for the GGM tree, one for the vole rng
   uint64_t* const ggm_masked_salt = masked_salts;
   uint64_t* const vole_masked_salt = masked_salts + (SEED_BYTES >> 3);
@@ -232,11 +240,17 @@ EXPORT void prover_generate_midsize_grey_vole_from_seeds_bfs_ct_ref(  //
   // bound first (it commits all lambda bits, whereas the tweaked salts drop the
   // low GGM_TWEAK_BITS and the top prefix bits), then the per-rep subhashes.
   vole_params->xof_vector.finalize_and_output(commit_xofs, TAU, subhashes_ptrs, 2 * LAMBDA_BYTES);
+  vole_params->xof_vector.ctx_release(commit_xofs, TAU);
   xof_ctx commits_xof;
   vole_params->xof.xof_init_and_seed(&commits_xof, &HASH_BAVC_PREFIX, 1);
   vole_params->xof.xof_seed(&commits_xof, global_salt, LAMBDA_BYTES);
   vole_params->xof.xof_seed(&commits_xof, subhashes, 2 * TAU * LAMBDA_BYTES);
   vole_params->xof.xof_finalize_and_output(&commits_xof, commits_hash, 2 * LAMBDA_BYTES);
+  vole_params->xof.xof_ctx_release(&commits_xof);
+
+  // release any per-slot state the ext_seed backend cached (no-op unless the
+  // liboqs aes128 backend is in use)
+  vole_params->release_extseed_buf(ext_seeds, 4 * TAU, EXT_BYTES);
 }
 
 /**
@@ -324,6 +338,8 @@ EXPORT void verifier_open_midsize_grey_vole_from_seeds_bfs_ref(  //
   TMP_SPACE_MAP_ALIGNED(bitmat_t**, qq, 8, TAU * sizeof(bitmat_t*));
   TMP_SPACE_MAP_ALIGNED(uint32_t*, hidden_nodes_idx, 8, (2 * TAU + topen + 1) * sizeof(uint32_t));
   TMP_SPACE_MAP_ALIGNED(uint32_t*, sibling_nodes_idx, 8, (topen + 1) * sizeof(uint32_t));
+  // prepeare the buffer to be used for extended seeds (no-op unless the liboqs aes128 backend is in use)
+  vole_params->prepare_extseed_buf(ext_seeds, 4 * TAU, EXT_BYTES);
   // the two domain-separated salts: one for the GGM tree, one for the vole rng
   uint64_t* const ggm_masked_salt = masked_salts;
   uint64_t* const vole_masked_salt = masked_salts + (SEED_BYTES >> 3);
@@ -506,11 +522,13 @@ EXPORT void verifier_open_midsize_grey_vole_from_seeds_bfs_ref(  //
   // now, hash the per-rep subhashes into the final commits hash (same layout as
   // the prover's): commits_hash = H(HASH_BAVC_PREFIX, global_salt, subhashes).
   vole_params->xof_vector.finalize_and_output(commit_xofs, TAU, subhashes_ptrs, 2 * LAMBDA_BYTES);
+  vole_params->xof_vector.ctx_release(commit_xofs, TAU);
   xof_ctx commits_xof;
   vole_params->xof.xof_init_and_seed(&commits_xof, &HASH_BAVC_PREFIX, 1);
   vole_params->xof.xof_seed(&commits_xof, global_salt, LAMBDA_BYTES);
   vole_params->xof.xof_seed(&commits_xof, subhashes, 2 * TAU * LAMBDA_BYTES);
   vole_params->xof.xof_finalize_and_output(&commits_xof, commits_hash, 2 * LAMBDA_BYTES);
+  vole_params->xof.xof_ctx_release(&commits_xof);
 
   // postprocess q using delta
   const uint64_t* deltap64 = delta1;
@@ -522,6 +540,10 @@ EXPORT void verifier_open_midsize_grey_vole_from_seeds_bfs_ref(  //
       }
     }
   }
+
+  // release any per-slot state the ext_seed backend cached (no-op unless the
+  // liboqs aes128 backend is in use)
+  vole_params->release_extseed_buf(ext_seeds, 4 * TAU, EXT_BYTES);
 }
 
 
@@ -614,6 +636,8 @@ EXPORT void full_ggm_tree_open_sibling_path_from_root(  //
   TMP_SPACE_MAP_ALIGNED(uint8_t*, seeds, 32, 2 * BUF_SIZE_MAX * SEED_BYTES);
   TMP_SPACE_MAP_ALIGNED(uint32_t*, node_indexes, 8, BUF_SIZE_MAX * sizeof(uint32_t));
   TMP_SPACE_MAP_ALIGNED(uint8_t*, node_actions, 8, BUF_SIZE_MAX * sizeof(uint8_t));
+  // prepeare the buffer to be used for extended seeds (no-op unless the liboqs aes128 backend is in use)
+  vole_params->prepare_extseed_buf(ext_seed, 1, EXT_BYTES);
   // only the GGM salt is needed here: this path does not draw any vole randomness
   compute_tweaked_salts(vole_params, ggm_masked_salt, NULL, global_salt);
   CASSERT(THETA <= GGM_TWEAK_BITS, "bug! the tree is too deep for the salt tweak field");
@@ -727,6 +751,10 @@ EXPORT void full_ggm_tree_open_sibling_path_from_root(  //
     vole_params->ggm_extseed_rng_commit(hidden_leaves_commits + i * COMMIT_BYTES, ggm_masked_salt, ext_seed,
                                         node_indexes[TAU - i - 1]);
   }
+
+  // release any per-slot state the ext_seed backend cached (no-op unless the
+  // liboqs aes128 backend is in use)
+  vole_params->release_extseed_buf(ext_seed, 1, EXT_BYTES);
 }
 
 EXPORT void prover_midsize_to_fullsize_std_vole_ct_ref(const vole_parameters* vole_params, uint64_t L, bitvec_t* out_u,
@@ -786,6 +814,7 @@ EXPORT void both_vole_consistency_check_matrix(         //
   xof_ctx cchk_matrix_rng;
   vole_params->xof.xof_init_and_seed(&cchk_matrix_rng, chk_seed1, chk_seed1_bytes);
   vole_params->xof.xof_finalize_and_output(&cchk_matrix_rng, chk_matrix, cchk_nrows * cchk_col_bytes);
+  vole_params->xof.xof_ctx_release(&cchk_matrix_rng);
   // mask last columns with zeroes if needed
   uint8_t cchk_last_mask = 0xFF >> ((-cchk_ncols) & 7);
   uint8_t* const cm = (uint8_t*)chk_matrix;
