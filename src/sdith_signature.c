@@ -526,7 +526,7 @@ EXPORT uint64_t sdith_verify_tmp_bytes(const signature_parameters* sig_params) {
   COMP_SPACE_MAP_ALIGNED(hash_t*, verif_hash_piop, 32,
                          2 * par.lambda_bytes);  // round3 + check_zero + message :=> delta
   COMP_SPACE_MAP_ALIGNED(uint32_t*, verif_hidden_leaves_idx, 4, par.tau * sizeof(uint32_t));
-  COMP_SPACE_MAP(uint8_t*, verif_delta0, par.delta0_capacity);
+  COMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta0, 32, par.delta0_capacity);
   COMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta1, 32, par.lambda_bytes);
   COMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta2, 32, par.lambda_bytes);
   COMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta2_dm1, 32, par.lambda_bytes);
@@ -583,7 +583,7 @@ EXPORT uint8_t sdith_verify(const signature_parameters* sig_params,       //
                         2 * par.lambda_bytes);  // round1 + cchk_u + cchk_v + inputs_mask :=> chall
   TMP_SPACE_MAP_ALIGNED(hash_t*, verif_hash_piop, 32, 2 * par.lambda_bytes);  // round3 + check_zero + message :=> delta
   TMP_SPACE_MAP_ALIGNED(uint32_t*, verif_hidden_leaves_idx, 4, par.tau * sizeof(uint32_t));
-  TMP_SPACE_MAP(uint8_t*, verif_delta0, par.delta0_capacity);
+  TMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta0, 32, par.delta0_capacity);
   TMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta1, 32, par.lambda_bytes);
   TMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta2, 32, par.lambda_bytes);
   TMP_SPACE_MAP_ALIGNED(uint8_t*, verif_delta2_dm1, 32, par.lambda_bytes);
